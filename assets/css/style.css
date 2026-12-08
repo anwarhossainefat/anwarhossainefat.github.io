@@ -23,9 +23,14 @@
   --radius: 12px;
 
   /* Gradient look: glow behind the page, gradient headings, gradient outlines on chips and buttons,
-     and a small light running around them. It is switched on by the --fx-* settings in the dark-mode
-     blocks below. Light mode does not set them yet, so it keeps its plain look. */
+     and a small light running around them. These are the light-mode settings; the dark-mode blocks
+     below have their own. (Without the --fx-* settings, everything falls back to the plain look.) */
   --grad: linear-gradient(100deg, #2B47B8 0%, #1D63B5 45%, #0B7A70 100%);
+  --glow-1: rgba(79, 107, 255, 0.25); --glow-2: rgba(255, 122, 61, 0.19); --glow-3: rgba(20, 184, 166, 0.16);
+  --fx-show: block; --fx-fill: var(--grad); --fx-border: transparent; --fx-text-color: transparent;
+  --fx-chip-bg: rgba(255, 255, 255, 0.6); --fx-chip-hover-bg: #FFFFFF; --fx-chip-hover-color: var(--ink);
+  --fx-header-mix: 78%; --fx-weight-on: 600;
+  --beam-head: rgba(242, 107, 29, 0.95); --beam-tail: rgba(242, 107, 29, 0.35);   /* colour of the running light */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -38,6 +43,7 @@
     --fx-show: block; --fx-fill: var(--grad); --fx-border: transparent; --fx-text-color: transparent;
     --fx-chip-bg: rgba(149, 169, 255, 0.07); --fx-chip-hover-bg: rgba(149, 169, 255, 0.13); --fx-chip-hover-color: var(--ink);
     --fx-header-mix: 70%; --fx-weight-on: 600;
+    --beam-head: rgba(255, 255, 255, 0.95); --beam-tail: rgba(255, 255, 255, 0.35);
     color-scheme: dark;
   }
 }
@@ -50,6 +56,7 @@
   --fx-show: block; --fx-fill: var(--grad); --fx-border: transparent; --fx-text-color: transparent;
   --fx-chip-bg: rgba(149, 169, 255, 0.07); --fx-chip-hover-bg: rgba(149, 169, 255, 0.13); --fx-chip-hover-color: var(--ink);
   --fx-header-mix: 70%; --fx-weight-on: 600;
+  --beam-head: rgba(255, 255, 255, 0.95); --beam-tail: rgba(255, 255, 255, 0.35);
   color-scheme: dark;
 }
 
@@ -311,7 +318,7 @@ body::after {
 .beam::after {
   content: ""; position: absolute; top: 0; left: 0; width: 56px; height: 56px;
   offset-path: rect(0 auto auto 0 round var(--beam-r, 999px)); offset-anchor: 92% 50%;
-  background: linear-gradient(to left, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.35) 40%, rgba(255, 255, 255, 0));
+  background: linear-gradient(to left, var(--beam-head), var(--beam-tail) 40%, transparent);
   animation: beam-run var(--beam-dur, 6s) linear var(--beam-delay, 0s) infinite;
 }
 @keyframes beam-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }

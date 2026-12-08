@@ -1,4 +1,5 @@
-/* Theme toggle and publication filter. The site works fully without this script. */
+/* Theme toggle, publication filter, and the running light on chips and buttons.
+   The site works fully without this script. */
 (function () {
   var root = document.documentElement;
 
@@ -61,4 +62,23 @@
   filters.forEach(function (f) {
     f.addEventListener('click', function () { apply(f.getAttribute('data-topic')); });
   });
+})();
+
+/* Running light on the gradient chips and buttons (dark mode; see "gradient look" in style.css).
+   It always runs on the research interests, and on links and buttons only while they are pointed at.
+   Each light is timed by the size of its chip, so all of them move at the same speed. */
+(function () {
+  function addBeam(el, i, speed) {
+    var beam = document.createElement('span');
+    beam.className = 'beam';
+    beam.setAttribute('aria-hidden', 'true');
+    el.appendChild(beam);
+    var w = el.offsetWidth, h = el.offsetHeight;
+    if (!w) return;
+    var seconds = Math.max(2, (2 * w + 1.14 * h) / speed);   /* outline length / pixels per second */
+    beam.style.setProperty('--beam-dur', seconds.toFixed(2) + 's');
+    beam.style.setProperty('--beam-delay', (-((i * 0.37) % 1) * seconds).toFixed(2) + 's');
+  }
+  document.querySelectorAll('.interests li').forEach(function (el, i) { addBeam(el, i, 120); });
+  document.querySelectorAll('.chip-link, .filter, .btn, .nav a.cv').forEach(function (el, i) { addBeam(el, i, 170); });
 })();

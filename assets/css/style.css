@@ -14,7 +14,7 @@
   --gold-soft: #FBF1DC;
 
   --t-hci: #2E7D32; --t-se: #C2410C; --t-xr: #6A1B9A; --t-sec: #AD1457;
-  --t-cv: #1565C0; --t-ml: #455A64; --t-xai: #00796B; --t-hpc: #5D4037;
+  --t-cv: #1565C0; --t-ml: #455A64; --t-xai: #00796B; --t-hpc: #5D4037; --t-edu: #827717;
 
   --display: "Newsreader", "Iowan Old Style", Georgia, "Times New Roman", serif;
   --body: "IBM Plex Sans", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -153,6 +153,7 @@ main { padding-block: 48px 72px; }
 .tag-HCI { background: var(--t-hci); } .tag-SE { background: var(--t-se); } .tag-XR { background: var(--t-xr); }
 .tag-SEC { background: var(--t-sec); } .tag-CV { background: var(--t-cv); } .tag-ML { background: var(--t-ml); }
 .tag-XAI { background: var(--t-xai); } .tag-HPC { background: var(--t-hpc); }
+.tag-EDU { background: var(--t-edu); }
 .badge {
   display: inline-flex; align-items: center; gap: 5px; padding: 1px 8px; border-radius: 999px;
   border: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-size: 0.75rem; white-space: nowrap;

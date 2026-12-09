@@ -394,6 +394,8 @@
     finished = true;
     clearTimeout(timer);
     root.classList.remove('opening');
+    root.classList.add('opened');   /* the page fades in */
+    setTimeout(function () { root.classList.remove('opened'); }, 600);
     el.classList.add('done');
     document.removeEventListener('keydown', finish);
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 450);

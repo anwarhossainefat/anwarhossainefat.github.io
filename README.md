@@ -58,7 +58,7 @@ Every page loads the style and script files with a date, for example `assets/css
 ### Background (the graph that colours itself)
 Behind every page, a faint network of nodes colours itself so that no two connected nodes share a colour, like the exam-timetabling research. Clashes flash red and get fixed, the mouse pushes nodes aside, and it starts again every 32 seconds. Visitors who turn animations off see a finished colouring, standing still.
 - It is drawn by `assets/js/site.js` (search for "Background: a graph"). How strongly it shows in light and dark mode is set in `readLook()` there.
-- How faint it is behind the text is `--bg-lane` in `assets/css/style.css`.
+- How faint it is behind the text is `--bg-lane` in `assets/css/style.css`, and how strong it is on the pages is the `opacity` of `.bg-graph` there (now `.7`; while a page opener plays it is at full strength).
 
 ### Page openers (the short animation when a page is first opened)
 Each page plays its own opener the first time a visitor opens it during a visit: Welcome / স্বাগতম on Home, a heartbeat (a different rate each time) on Current Research, papers landing on a pile on Publications, the DeltaDraw machine on Projects, a line of code on Teaching, a medal on Awards, and a "Reviewed" stamp on Service. They are skipped for visitors who turn animations off, and a click or any key skips them.

@@ -353,27 +353,26 @@ body::after {
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg-lane: .26; } }
 .bg-graph {
   position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+  opacity: .7; transition: opacity .9s ease;   /* on the pages; while a page opener plays it is at full strength */
   -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(50% - 640px), rgba(0, 0, 0, var(--bg-lane)) calc(50% - 500px), rgba(0, 0, 0, var(--bg-lane)) calc(50% + 500px), #000 calc(50% + 640px), #000 100%);
           mask-image: linear-gradient(to right, #000 0, #000 calc(50% - 640px), rgba(0, 0, 0, var(--bg-lane)) calc(50% - 500px), rgba(0, 0, 0, var(--bg-lane)) calc(50% + 500px), #000 calc(50% + 640px), #000 100%);
 }
 
+html.opening .bg-graph { opacity: 1; }
+
 /* ── page openers ───────────────────────────────────────
    A short animation the first time each page is opened during a visit (site.js builds it from the
-   page's data-opener). The page underneath stays hidden until the opener ends, and never longer than 2.5 s. */
-html.opening body > *:not(.ld) { visibility: hidden; animation: ld-reveal 0s linear 2.5s forwards; }
+   page's data-opener). The page underneath stays hidden until the opener ends (never longer than 2.5 s), while the
+   background graph keeps showing around the opener; then the page fades in and the graph settles to its softer level. */
+html.opening body > *:not(.ld):not(.bg-graph) { visibility: hidden; animation: ld-reveal 0s linear 2.5s forwards; }
 @keyframes ld-reveal { to { visibility: visible; } }
+html.opened body > *:not(.ld):not(.bg-graph) { animation: ld-page-in .45s ease both; }
+@keyframes ld-page-in { from { opacity: 0; } }
 .ld {
-  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg);
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: transparent;   /* the page background and the graph show around it */
   transition: opacity .4s ease, visibility .4s; cursor: pointer;
   --ld-line: color-mix(in srgb, var(--muted) 38%, transparent);
   --ld-teal: color-mix(in srgb, var(--accent) 35%, #14B8A6);
-}
-.ld::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(70rem 44rem at 4% -12%, var(--glow-1, transparent), transparent 64%),
-    radial-gradient(52rem 34rem at 104% 0%, var(--glow-2, transparent), transparent 62%),
-    radial-gradient(70rem 42rem at 62% 120%, var(--glow-3, transparent), transparent 66%);
 }
 .ld.done { opacity: 0; visibility: hidden; }
 .ld-inner { position: relative; display: grid; justify-items: center; gap: 14px; transition: transform .4s ease; }

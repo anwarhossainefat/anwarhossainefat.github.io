@@ -52,8 +52,14 @@ Copy a whole `<li class="pub" ...> ... </li>` block from the right section and p
 ### Replace the CV
 Upload the new PDF into `files/` with exactly the same name: `Anwar_Hossain_Efat_CV.pdf`.
 
-### After changing `assets/css/style.css`
-Every page loads the style file as `assets/css/style.css?v=2026-11-17`. Browsers keep an old copy of the style file, so after changing it, change this date in all 8 HTML files (search for `?v=`). Visitors then get the new styles straight away.
+### After changing `assets/css/style.css` or `assets/js/site.js`
+Every page loads the style and script files with a date, for example `assets/css/style.css?v=2026-12-08` and `assets/js/site.js?v=2026-12-08`. Browsers keep an old copy of these files, so after changing either one, change the date in all 8 HTML files (search for `?v=`). Visitors then get the new version straight away.
+
+### Page openers (the short animation when a page is first opened)
+Each page plays its own opener the first time a visitor opens it during a visit: Welcome / স্বাগতম on Home, a heartbeat (a different rate each time) on Current Research, papers landing on a pile on Publications, the DeltaDraw machine on Projects, a line of code on Teaching, a medal on Awards, and a "Reviewed" stamp on Service. They are skipped for visitors who turn animations off, and a click or any key skips them.
+- They are made in `assets/js/site.js` (search for "Page openers") and styled in `assets/css/style.css`.
+- To turn one off, remove `data-opener="…"` from the first line of that page: `<html lang="en" data-opener="…">`.
+- The number of papers (Publications) and journals (Service) is counted from the page, so it stays right when you add more.
 
 ### Replace an image
 Upload the new image into the same folder with exactly the same file name.

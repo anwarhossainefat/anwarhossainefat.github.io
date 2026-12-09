@@ -345,6 +345,114 @@ body::after {
   .nav-ind { background: CanvasText; }
 }
 
+/* ── page openers ───────────────────────────────────────
+   A short animation the first time each page is opened during a visit (site.js builds it from the
+   page's data-opener). The page underneath stays hidden until the opener ends, and never longer than 2.5 s. */
+html.opening body > *:not(.ld) { visibility: hidden; animation: ld-reveal 0s linear 2.5s forwards; }
+@keyframes ld-reveal { to { visibility: visible; } }
+.ld {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; background: var(--bg);
+  transition: opacity .4s ease, visibility .4s; cursor: pointer;
+  --ld-line: color-mix(in srgb, var(--muted) 38%, transparent);
+  --ld-teal: color-mix(in srgb, var(--accent) 35%, #14B8A6);
+}
+.ld::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(70rem 44rem at 4% -12%, var(--glow-1, transparent), transparent 64%),
+    radial-gradient(52rem 34rem at 104% 0%, var(--glow-2, transparent), transparent 62%),
+    radial-gradient(70rem 42rem at 62% 120%, var(--glow-3, transparent), transparent 66%);
+}
+.ld.done { opacity: 0; visibility: hidden; }
+.ld-inner { position: relative; display: grid; justify-items: center; gap: 14px; transition: transform .4s ease; }
+.ld.done .ld-inner { transform: translateY(-10px) scale(.98); }
+.ld-stage { height: 128px; display: grid; place-items: center; }
+.ld-title, .ld-grad { background-image: var(--fx-fill, none); -webkit-background-clip: text; background-clip: text; color: var(--fx-text-color, var(--ink)); }
+.ld-title { font-family: var(--display); font-size: 1.9rem; font-weight: 500; line-height: 1.2; }
+.ld-cap { display: flex; align-items: baseline; gap: 9px; min-height: 1.3em; font-family: var(--mono); font-size: .8rem; color: var(--muted); letter-spacing: .02em; }
+.ld-cap b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ld-fade { opacity: 0; animation: ld-in .3s ease forwards; animation-delay: var(--d, 0s); }
+@keyframes ld-in { to { opacity: 1; } }
+.ld-ok { color: var(--accent); font-weight: 600; }
+/* Home: Welcome → স্বাগতম */
+.ld-hello { font-family: var(--display); font-size: 3.2rem; line-height: 1.15; display: grid; place-items: center; }
+.ld-hello .en, .ld-hello .bn { grid-area: 1 / 1; white-space: nowrap; }
+.ld-hello .bn { font-family: "Noto Sans Bengali", "Kohinoor Bangla", "Bangla Sangam MN", "Nirmala UI", "Vrinda", sans-serif; font-size: 2.6rem; font-weight: 500; opacity: 0; transform: translateY(10px); }
+.ld-hello.swap .en { opacity: 0; transform: translateY(-10px); transition: opacity .25s, transform .25s; }
+.ld-hello.swap .bn { opacity: 1; transform: none; transition: opacity .3s .1s, transform .3s .1s; }
+.ld-hello .caret { display: inline-block; width: 2px; height: .8em; margin-left: 5px; vertical-align: -.05em; background: var(--accent); animation: ld-blink .5s steps(1) infinite; }
+@keyframes ld-blink { 50% { opacity: 0; } }
+/* Current Research: a heartbeat at a different rate every time */
+.ld-ecg { position: relative; width: 260px; height: 64px; }
+.ld-ecg svg { display: block; overflow: visible; }
+.ld-ecg polyline { fill: none; stroke: var(--pulse); stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round;
+  stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: ld-draw 1.05s linear forwards; }
+.ld-ecg .dot { position: absolute; left: 0; top: 0; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--pulse);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--pulse) 25%, transparent), 0 0 14px var(--pulse); offset-rotate: 0deg; animation: ld-run 1.05s linear forwards; }
+@supports not (offset-path: path("M0 0 L1 1")) { .ld-ecg .dot { display: none; } }
+@keyframes ld-draw { to { stroke-dashoffset: 0; } }
+@keyframes ld-run { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+.ld-cap .heart { color: var(--pulse); display: inline-block; animation: ld-beat var(--beat, .8s) ease-in-out infinite; }
+@keyframes ld-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.35); } 30% { transform: scale(1); } 45% { transform: scale(1.2); } }
+/* Publications: papers land on a pile */
+.ld-pile { position: relative; width: 150px; height: 120px; }
+.ld-pile .sheet { position: absolute; left: 33px; bottom: calc(var(--i) * 3px); width: 84px; height: 100px; border-radius: 4px; border: 1px solid var(--line);
+  background: linear-gradient(var(--accent), var(--accent)) 12px 12px / 38px 4px no-repeat,
+              repeating-linear-gradient(to bottom, transparent 0 9px, var(--ld-line) 9px 10px) 12px 24px / 60px 62px no-repeat, var(--surface);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12); opacity: 0; transform: translateY(-70px) rotate(calc(var(--r) * -2));
+  animation: ld-drop .34s cubic-bezier(.3, .7, .3, 1.15) forwards; animation-delay: calc(var(--i) * .13s); }
+@keyframes ld-drop { to { opacity: 1; transform: translateX(var(--x)) rotate(var(--r)); } }
+/* Projects: the DeltaDraw machine reads A·H·E */
+.ld-fsm { display: block; overflow: visible; }
+.ld-fsm .st { fill: var(--surface); stroke: var(--line); stroke-width: 1.6; animation: ld-lit .22s forwards; animation-delay: var(--d); }
+.ld-fsm .acc-ring { fill: none; stroke: var(--line); stroke-width: 1.6; transform-origin: 265px 40px; transform-box: view-box;
+  animation: ld-lit-ring .22s forwards, ld-ping .5s ease-out forwards; animation-delay: var(--d), 1.15s; }
+.ld-fsm .lbl { font-family: var(--mono); font-size: 11px; fill: var(--muted); text-anchor: middle; }
+.ld-fsm .sym { font-family: var(--mono); font-size: 12px; font-weight: 600; fill: var(--muted); text-anchor: middle; animation: ld-sym .2s forwards; animation-delay: var(--d); }
+.ld-fsm .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+.ld-fsm .arrow { fill: var(--muted); }
+.ld-fsm .tok { fill: var(--pulse); filter: drop-shadow(0 0 5px var(--pulse)); animation: ld-tok 1.15s cubic-bezier(.5, 0, .3, 1) forwards; }
+@keyframes ld-lit { to { fill: var(--accent-soft); stroke: var(--accent); } }
+@keyframes ld-lit-ring { to { stroke: var(--accent); } }
+@keyframes ld-ping { 0% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.45); opacity: 0; } }
+@keyframes ld-sym { to { fill: var(--ink); } }
+@keyframes ld-tok { 0%, 12% { transform: translateX(0); } 32%, 42% { transform: translateX(75px); } 62%, 72% { transform: translateX(150px); } 92%, 100% { transform: translateX(225px); } }
+.ld-cap .tape i { font-style: normal; padding: 0 2px; animation: ld-read .2s forwards; animation-delay: var(--d); }
+@keyframes ld-read { to { color: var(--ink); text-decoration: underline; text-decoration-color: var(--pulse); text-underline-offset: 3px; } }
+/* Teaching: a line of C++ types itself and runs */
+.ld-code { width: 300px; max-width: calc(100vw - 32px); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; text-align: left;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .12); }
+.ld-code .bar { display: flex; align-items: center; gap: 6px; padding: 7px 10px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: .7rem; color: var(--muted); }
+.ld-code .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.ld-code .bar span { margin-left: 6px; }
+.ld-code pre { margin: 0; padding: 12px 14px 14px; font-family: var(--mono); font-size: .82rem; line-height: 1.7; color: var(--ink); }
+.ld-code .typed { display: inline-block; vertical-align: bottom; overflow: hidden; white-space: nowrap; width: 0; animation: ld-type .66s steps(24) .08s forwards; }
+.ld-code .k { color: var(--accent); } .ld-code .s { color: var(--pulse); }
+.ld-code .caret { display: inline-block; width: 7px; height: 1.05em; vertical-align: -.2em; background: var(--accent); opacity: .7; animation: ld-blink .45s steps(1) infinite; }
+.ld-code .out { display: block; color: var(--muted); opacity: 0; animation: ld-in .2s .82s forwards; }
+.ld-code .out::before { content: "› "; color: var(--accent); }
+@keyframes ld-type { to { width: 24ch; } }
+/* Awards: a medal swings in and shines */
+.ld-medal { display: block; overflow: visible; transform-origin: 50% 0; animation: ld-swing 1s cubic-bezier(.3, .6, .3, 1) forwards; }
+@keyframes ld-swing { 0% { transform: translateY(-26px) rotate(-26deg); opacity: 0; } 20% { opacity: 1; } 40% { transform: translateY(0) rotate(13deg); }
+  62% { transform: rotate(-6deg); } 80% { transform: rotate(2.5deg); } 100% { transform: rotate(0); } }
+.ld-medal .strap-a { fill: var(--accent); } .ld-medal .strap-b { fill: var(--ld-teal); }
+.ld-medal .disc { fill: var(--gold-soft); stroke: var(--gold); stroke-width: 3; }
+.ld-medal .star { fill: var(--gold); }
+.ld-medal .shine { animation: ld-shine .55s ease-in-out .75s forwards; transform: translateX(-60px); }
+@keyframes ld-shine { to { transform: translateX(60px); } }
+/* Service: a paper gets stamped "Reviewed" */
+.ld-review { position: relative; width: 112px; height: 128px; border: 1px solid var(--line); border-radius: 5px;
+  background: linear-gradient(var(--accent), var(--accent)) 14px 14px / 48px 4px no-repeat,
+              repeating-linear-gradient(to bottom, transparent 0 10px, var(--ld-line) 10px 11px) 14px 28px / 84px 84px no-repeat, var(--surface);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .10); animation: ld-thud .18s ease-out .58s; }
+.ld-review .stamp { position: absolute; left: 50%; top: 56%; padding: 4px 9px; border: 2.5px solid var(--pulse); border-radius: 6px; color: var(--pulse);
+  font: 700 .78rem/1 var(--mono); letter-spacing: .08em; white-space: nowrap; background: color-mix(in srgb, var(--surface) 80%, transparent);
+  transform: translate(-50%, -50%) rotate(-12deg) scale(2.1); opacity: 0; animation: ld-stamp .26s cubic-bezier(.5, 0, .6, 1.4) .4s forwards; }
+@keyframes ld-stamp { to { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: .92; } }
+@keyframes ld-thud { 50% { transform: translateY(2px) scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .ld { display: none; } }
+
 /* ── responsive ─────────────────────────────────────── */
 @media (max-width: 860px) {
   .site-header { position: static; }
@@ -373,4 +481,6 @@ body::after {
   body { background: #FFFFFF; color: #000000; }
   body::after, .beam, .page-head h1::after, .section > h2::after, .section-head h2::after { display: none; }
   .hero h1, .page-head h1, .section > h2, .section-head h2 { color: #000000; background: none; }
+  .ld { display: none; }
+  html.opening body > * { visibility: visible; animation: none; }
 }

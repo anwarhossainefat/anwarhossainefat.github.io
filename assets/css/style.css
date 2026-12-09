@@ -143,6 +143,32 @@ main { padding-block: 48px 72px; }
 /* ── home hero ───────────────────────────────────────── */
 .hero { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; }
 .portrait { width: 240px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: var(--line); }
+/* profile photo: a gradient ring turning clockwise, and an orbit with two arcs of light turning the other way */
+.portrait-ring {
+  position: relative; width: 240px; aspect-ratio: 1; border-radius: 50%;
+  --ring-teal: color-mix(in srgb, var(--accent) 30%, #14B8A6);
+  box-shadow: 0 0 46px -10px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.portrait-ring .portrait { display: block; width: 100%; }
+.portrait-ring::before, .portrait-ring::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+.portrait-ring::before {
+  inset: -9px;
+  background: conic-gradient(var(--accent), var(--ring-teal) 35%, color-mix(in srgb, var(--accent) 60%, var(--ring-teal)) 60%, var(--accent));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+  animation: ring-turn 10s linear infinite;
+}
+.portrait-ring::after {
+  inset: -17px;
+  background: conic-gradient(
+    color-mix(in srgb, var(--muted) 22%, transparent) 0 6%, color-mix(in srgb, var(--pulse) 10%, transparent) 6%, var(--pulse) 22%, color-mix(in srgb, var(--muted) 22%, transparent) 22% 56%,
+    color-mix(in srgb, var(--pulse) 10%, transparent) 56%, var(--pulse) 72%, color-mix(in srgb, var(--muted) 22%, transparent) 72%);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+          mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  animation: ring-turn 16s linear infinite reverse;
+}
+@keyframes ring-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .portrait-ring::before, .portrait-ring::after { animation: none; } }
 .hero-text { display: grid; gap: 16px; min-width: 0; }
 .role { color: var(--muted); font-size: 1.05rem; line-height: 1.5; }
 .role strong { color: var(--ink); font-weight: 600; }
@@ -475,7 +501,7 @@ html.opened body > *:not(.ld):not(.bg-graph) { animation: ld-page-in .45s ease b
 @media (max-width: 720px) {
   .term-list li { flex-direction: column; gap: 0; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .portrait { width: 168px; }
+  .portrait, .portrait-ring { width: 168px; }
   .site-header .wrap { padding-block: 10px; }
   .brand { font-size: 1.2rem; }
   .nav { width: 100%; }

@@ -69,5 +69,7 @@ Each page plays its own opener the first time a visitor opens it during a visit:
 ### Replace an image
 Upload the new image into the same folder with exactly the same file name.
 
+On the home page, the profile photo sits inside `<div class="portrait-ring">…</div>`. Keep that wrapper: it draws the two turning rings around the photo (their colours and speeds are under `.portrait-ring` in `assets/css/style.css`).
+
 ## If something breaks
 Open the **Commits** list (clock icon above the file list), find the last good version, and compare. Every change is saved, so nothing is ever lost.

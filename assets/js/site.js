@@ -165,7 +165,7 @@
   }
   function makeNode() {
     var a = Math.random() * Math.PI * 2, v = 5 + Math.random() * 6;
-    return { x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5.5 + Math.random() * 3.5, c: -1, show: 0, pop: 0, adj: [] };
+    return { x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 2.75 + Math.random() * 1.75, c: -1, show: 0, pop: 0, adj: [] };
   }
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -249,12 +249,12 @@
       var c = clashes[i]; ctx.lineWidth = 2.2; ctx.strokeStyle = rgba(look.clash, .9 * c.t);
       ctx.beginPath(); ctx.moveTo(c.a.x, c.a.y); ctx.lineTo(c.b.x, c.b.y); ctx.stroke();
     }
-    ctx.lineWidth = 1.2;
+    ctx.lineWidth = 1;
     for (i = 0; i < nodes.length; i++) {
       a = nodes[i];
       var r = a.r * (1 + .45 * Math.sin(Math.PI * a.pop));
       if (a.show > .02 && a.c >= 0) {
-        if (a.pop > 0) { ctx.fillStyle = rgba(look.palette[a.c], .22 * a.pop); ctx.beginPath(); ctx.arc(a.x, a.y, r + 7 * (1 - a.pop) + 3, 0, 7); ctx.fill(); }
+        if (a.pop > 0) { ctx.fillStyle = rgba(look.palette[a.c], .22 * a.pop); ctx.beginPath(); ctx.arc(a.x, a.y, r + 3.5 * (1 - a.pop) + 1.5, 0, 7); ctx.fill(); }
         ctx.fillStyle = rgba(look.palette[a.c], look.fill * a.show); ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, 7); ctx.fill();
       }
       ctx.strokeStyle = a.c >= 0 ? rgba(look.palette[a.c], Math.max(look.ring, a.show)) : rgba(look.line, look.ring);

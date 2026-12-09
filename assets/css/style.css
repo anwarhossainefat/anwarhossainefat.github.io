@@ -100,7 +100,7 @@ p { margin: 0; }
 .site-header .wrap { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; padding-block: 12px; }
 .brand { font-family: var(--display); font-size: 1.35rem; color: var(--ink); text-decoration: none; margin-right: auto; white-space: nowrap; }
 .brand:hover { color: var(--accent); }
-.nav { display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
+.nav { position: relative; display: flex; flex-wrap: wrap; gap: 2px 4px; align-items: center; }
 .nav a {
   color: var(--muted); text-decoration: none; font-size: 0.95rem; padding: 6px 10px; border-radius: 8px;
 }
@@ -111,6 +111,16 @@ p { margin: 0; }
 }
 .nav a.cv { position: relative; color: var(--accent-ink); background: var(--fx-fill, var(--accent)); font-weight: 600; margin-left: 4px; }
 .nav a.cv:hover { filter: brightness(1.08); }
+/* While you point at the menu, the gradient underline slides from the current page to the item you are on,
+   and back when you leave. site.js adds this moving line (.nav-ind); at rest the normal underline above is shown. */
+.nav-ind {
+  position: absolute; left: 0; top: 0; width: 0; height: 2px; pointer-events: none; opacity: 0;
+  background: var(--fx-fill, var(--accent));
+  transition: left .4s cubic-bezier(.3, .7, .2, 1), top .4s cubic-bezier(.3, .7, .2, 1), width .4s cubic-bezier(.3, .7, .2, 1), opacity .2s;
+}
+.nav-ind.on { opacity: 1; }
+.nav.sliding a[aria-current="page"] { background-image: none; }
+.nav.has-ind a:not(.cv):hover { background: transparent; }
 .theme-btn {
   border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 8px;
   width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer; margin-left: 4px;
@@ -327,11 +337,12 @@ body::after {
 :is(.chip-link, .filter, .btn, .nav a.cv) > .beam::after { animation-play-state: paused; }
 :is(.chip-link, .filter, .btn, .nav a.cv):is(:hover, :focus-visible) > .beam { opacity: 1; }
 :is(.chip-link, .filter, .btn, .nav a.cv):is(:hover, :focus-visible) > .beam::after { animation-play-state: running; }
-@media (prefers-reduced-motion: reduce) { .beam { display: none; } }
+@media (prefers-reduced-motion: reduce) { .beam { display: none; } .nav-ind { transition: opacity .2s; } }
 @supports not (offset-path: rect(0 auto auto 0 round 1px)) { .beam { display: none; } }
 @media (forced-colors: active) {
   .hero h1, .page-head h1, .section > h2, .section-head h2 { color: CanvasText; background: none; }
   body::after, .beam { display: none; }
+  .nav-ind { background: CanvasText; }
 }
 
 /* ── responsive ─────────────────────────────────────── */

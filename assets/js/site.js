@@ -1,4 +1,4 @@
-/* Theme toggle, publication filter, and the running light on chips and buttons.
+/* Theme toggle, publication filter, the running light on chips and buttons, and the sliding menu underline.
    The site works fully without this script. */
 (function () {
   var root = document.documentElement;
@@ -81,4 +81,58 @@
   }
   document.querySelectorAll('.interests li').forEach(function (el, i) { addBeam(el, i, 120); });
   document.querySelectorAll('.chip-link, .filter, .btn, .nav a.cv').forEach(function (el, i) { addBeam(el, i, 170); });
+})();
+
+/* Menu: while you point at the menu (or move through it with the Tab key), the gradient underline slides
+   from the current page to the item you are on, and slides back when you leave. At rest, the normal
+   underline from style.css is shown, so without this script nothing changes. */
+(function () {
+  var nav = document.querySelector('.nav');
+  if (!nav) return;
+  var line = document.createElement('span');
+  line.className = 'nav-ind';
+  line.setAttribute('aria-hidden', 'true');
+  nav.appendChild(line);
+  var current = nav.querySelector('a[aria-current="page"]');
+  var timer = null;
+
+  function setPos(a) {   /* same size and place as the underline in style.css: 10px in from each side, 1px above the bottom */
+    var r = a.getBoundingClientRect(), n = nav.getBoundingClientRect();
+    line.style.width = (r.width - 20) + 'px';
+    line.style.left = (r.left - n.left + 10) + 'px';
+    line.style.top = (r.bottom - n.top - 3) + 'px';
+  }
+  function go(a) {
+    clearTimeout(timer);
+    if (!line.classList.contains('on')) {   /* take over from the normal underline, right where it is */
+      line.style.transition = 'none';
+      setPos(current || a);
+      line.classList.add('on');
+      nav.classList.add('sliding');
+      void line.offsetWidth;
+      line.style.transition = '';
+    }
+    setPos(a);
+  }
+  function back() {
+    if (!line.classList.contains('on')) return;
+    clearTimeout(timer);
+    if (current) setPos(current);
+    timer = setTimeout(function () {   /* once it is home, hand back to the normal underline */
+      line.classList.remove('on');
+      nav.classList.remove('sliding');
+    }, current ? 420 : 0);
+  }
+  nav.querySelectorAll('a:not(.cv)').forEach(function (a) {
+    a.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') go(a); });
+    a.addEventListener('focus', function () { go(a); });
+  });
+  nav.querySelectorAll('a.cv, .theme-btn').forEach(function (el) {
+    el.addEventListener('pointerenter', back);
+    el.addEventListener('focus', back);
+  });
+  nav.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') back(); });
+  nav.addEventListener('focusout', function (e) { if (!nav.contains(e.relatedTarget)) back(); });
+  window.addEventListener('resize', function () { clearTimeout(timer); line.classList.remove('on'); nav.classList.remove('sliding'); });
+  nav.classList.add('has-ind');
 })();

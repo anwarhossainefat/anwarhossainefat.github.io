@@ -341,8 +341,20 @@ body::after {
 @supports not (offset-path: rect(0 auto auto 0 round 1px)) { .beam { display: none; } }
 @media (forced-colors: active) {
   .hero h1, .page-head h1, .section > h2, .section-head h2 { color: CanvasText; background: none; }
-  body::after, .beam { display: none; }
+  body::after, .beam, .bg-graph { display: none; }
   .nav-ind { background: CanvasText; }
+}
+
+/* ── background: a graph that colours itself ────────────
+   site.js draws it on a <canvas class="bg-graph"> behind the page. It is at full strength in the side
+   margins and faint behind the reading column (--bg-lane: 1 = full, 0 = hidden). */
+:root { --bg-lane: .34; }
+:root[data-theme="dark"] { --bg-lane: .26; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg-lane: .26; } }
+.bg-graph {
+  position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(50% - 640px), rgba(0, 0, 0, var(--bg-lane)) calc(50% - 500px), rgba(0, 0, 0, var(--bg-lane)) calc(50% + 500px), #000 calc(50% + 640px), #000 100%);
+          mask-image: linear-gradient(to right, #000 0, #000 calc(50% - 640px), rgba(0, 0, 0, var(--bg-lane)) calc(50% - 500px), rgba(0, 0, 0, var(--bg-lane)) calc(50% + 500px), #000 calc(50% + 640px), #000 100%);
 }
 
 /* ── page openers ───────────────────────────────────────
@@ -479,7 +491,7 @@ html.opening body > *:not(.ld) { visibility: hidden; animation: ld-reveal 0s lin
 @media print {
   .site-header, .site-footer, .pub-tools .filters { display: none; }
   body { background: #FFFFFF; color: #000000; }
-  body::after, .beam, .page-head h1::after, .section > h2::after, .section-head h2::after { display: none; }
+  body::after, .beam, .bg-graph, .page-head h1::after, .section > h2::after, .section-head h2::after { display: none; }
   .hero h1, .page-head h1, .section > h2, .section-head h2 { color: #000000; background: none; }
   .ld { display: none; }
   html.opening body > * { visibility: visible; animation: none; }

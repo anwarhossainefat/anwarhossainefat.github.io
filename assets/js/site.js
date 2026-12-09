@@ -1,5 +1,5 @@
 /* Theme toggle, publication filter, the running light on chips and buttons, the sliding menu underline,
-   and the page openers. The site works fully without this script. */
+   the page openers, and the background. The site works fully without this script. */
 (function () {
   var root = document.documentElement;
 
@@ -135,6 +135,150 @@
   nav.addEventListener('focusout', function (e) { if (!nav.contains(e.relatedTarget)) back(); });
   window.addEventListener('resize', function () { clearTimeout(timer); line.classList.remove('on'); nav.classList.remove('sliding'); });
   nav.classList.add('has-ind');
+})();
+
+/* Background: a graph that colours itself, like the exam-timetabling research (graph colouring).
+   Nodes drift; one by one they take a colour so that no two connected nodes share one. When drifting
+   nodes create a clash, the line flashes red and one node re-colours itself. The pointer pushes nodes
+   aside, and every 32 seconds the colours clear and it solves again. How strongly it shows is set in
+   readLook() below (edge = lines, ring = outlines, fill = colours; 1 = solid). To remove it, delete this block. */
+(function () {
+  var root = document.documentElement, canvas = document.createElement('canvas'), ctx = canvas.getContext && canvas.getContext('2d');
+  if (!ctx) return;
+  canvas.className = 'bg-graph';
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none';
+  document.body.insertBefore(canvas, document.body.firstChild);
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, dpr = 1, nodes = [], clashes = [], look = {}, pointer = { x: -9999, y: -9999 };
+  var last = 0, nextSolve = 0, nextRepair = 0, nextReset = 0;
+
+  function readLook() {
+    var cs = getComputedStyle(root), dark = cs.colorScheme.indexOf('dark') !== -1;
+    look = dark
+      ? { palette: ['#95A9FF', '#5FDABD', '#FF8A4C', '#C3A0FF'], line: cs.getPropertyValue('--muted').trim(), edge: .42, ring: .5, fill: .78, clash: '#FF6B6B' }
+      : { palette: ['#2B47B8', '#0B7A70', '#D9480F', '#7C3AED'], line: cs.getPropertyValue('--muted').trim(), edge: .31, ring: .45, fill: .64, clash: '#E03131' };
+  }
+  function rgba(hex, a) {
+    var h = hex.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&');
+    var n = parseInt(h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function makeNode() {
+    var a = Math.random() * Math.PI * 2, v = 5 + Math.random() * 6;
+    return { x: Math.random() * W, y: Math.random() * H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5.5 + Math.random() * 3.5, c: -1, show: 0, pop: 0, adj: [] };
+  }
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    var want = Math.max(16, Math.min(70, Math.round(W * H / 22000)));
+    while (nodes.length < want) nodes.push(makeNode());
+    nodes.length = want;
+  }
+  function linkLength() { return W < 700 ? 115 : 150; }
+  function link() {   /* who is connected to whom right now */
+    var L = linkLength(), i, j, a, b, dx, dy;
+    for (i = 0; i < nodes.length; i++) nodes[i].adj.length = 0;
+    for (i = 0; i < nodes.length; i++) for (j = i + 1; j < nodes.length; j++) {
+      a = nodes[i]; b = nodes[j]; dx = a.x - b.x; dy = a.y - b.y;
+      if (dx * dx + dy * dy < L * L) { a.adj.push(b); b.adj.push(a); }
+    }
+  }
+  function freeColour(n) {   /* the smallest colour none of its neighbours uses (or the least used one) */
+    var used = [0, 0, 0, 0], k, best = 0;
+    for (k = 0; k < n.adj.length; k++) if (n.adj[k].c >= 0) used[n.adj[k].c]++;
+    for (k = 0; k < 4; k++) if (!used[k]) return k;
+    for (k = 1; k < 4; k++) if (used[k] < used[best]) best = k;
+    return best;
+  }
+  function solveStep() {   /* DSatur: colour the uncoloured node whose neighbours already use the most colours */
+    var best = null, bestSat = -1, bestDeg = -1, i, n, seen, k, sat;
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i]; if (n.c >= 0) continue;
+      seen = {}; sat = 0;
+      for (k = 0; k < n.adj.length; k++) if (n.adj[k].c >= 0 && !seen[n.adj[k].c]) { seen[n.adj[k].c] = 1; sat++; }
+      if (sat > bestSat || (sat === bestSat && n.adj.length > bestDeg)) { best = n; bestSat = sat; bestDeg = n.adj.length; }
+    }
+    if (best) { best.c = freeColour(best); best.pop = 1; }
+    return !!best;
+  }
+  function repairStep() {   /* find a clash between neighbours, flash it, and re-colour one of them */
+    for (var i = 0; i < nodes.length; i++) {
+      var a = nodes[i]; if (a.c < 0) continue;
+      for (var k = 0; k < a.adj.length; k++) {
+        var b = a.adj[k];
+        if (b.c === a.c) {
+          clashes.push({ a: a, b: b, t: 1 });
+          var fix = a.adj.length <= b.adj.length ? a : b;
+          fix.c = freeColour(fix); fix.pop = 1;
+          return;
+        }
+      }
+    }
+  }
+  function step(dt) {
+    var i, n, dx, dy, d;
+    for (i = 0; i < nodes.length; i++) {
+      n = nodes[i];
+      n.x += n.vx * dt; n.y += n.vy * dt;
+      dx = n.x - pointer.x; dy = n.y - pointer.y; d = Math.sqrt(dx * dx + dy * dy);
+      if (d < 120 && d > 0.1) { n.x += dx / d * (1 - d / 120) * 70 * dt; n.y += dy / d * (1 - d / 120) * 70 * dt; }   /* make way for the pointer */
+      if (n.x < -30) n.x = W + 30; if (n.x > W + 30) n.x = -30;
+      if (n.y < -30) n.y = H + 30; if (n.y > H + 30) n.y = -30;
+      n.show += ((n.c >= 0 ? 1 : 0) - n.show) * Math.min(1, dt * 8);
+      n.pop = Math.max(0, n.pop - dt * 3.2);
+    }
+    for (i = clashes.length - 1; i >= 0; i--) { clashes[i].t -= dt * 1.6; if (clashes[i].t <= 0) clashes.splice(i, 1); }
+  }
+  function draw() {
+    var L = linkLength(), i, k, a, b, dx, dy, d;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 1;
+    for (i = 0; i < nodes.length; i++) {
+      a = nodes[i];
+      for (k = 0; k < a.adj.length; k++) {
+        b = a.adj[k]; if (b === a || nodes.indexOf(b) < i) continue;
+        dx = b.x - a.x; dy = b.y - a.y; d = Math.sqrt(dx * dx + dy * dy);
+        var mx = (a.x + b.x) / 2 - pointer.x, my = (a.y + b.y) / 2 - pointer.y, pd = Math.sqrt(mx * mx + my * my);
+        ctx.strokeStyle = rgba(look.line, Math.min(.85, look.edge * Math.pow(1 - d / L, 1.2) * (1 + (pd < 170 ? 1.5 * (1 - pd / 170) : 0))));
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+    }
+    for (i = 0; i < clashes.length; i++) {   /* a clash: the line flashes red */
+      var c = clashes[i]; ctx.lineWidth = 2.2; ctx.strokeStyle = rgba(look.clash, .9 * c.t);
+      ctx.beginPath(); ctx.moveTo(c.a.x, c.a.y); ctx.lineTo(c.b.x, c.b.y); ctx.stroke();
+    }
+    ctx.lineWidth = 1.2;
+    for (i = 0; i < nodes.length; i++) {
+      a = nodes[i];
+      var r = a.r * (1 + .45 * Math.sin(Math.PI * a.pop));
+      if (a.show > .02 && a.c >= 0) {
+        if (a.pop > 0) { ctx.fillStyle = rgba(look.palette[a.c], .22 * a.pop); ctx.beginPath(); ctx.arc(a.x, a.y, r + 7 * (1 - a.pop) + 3, 0, 7); ctx.fill(); }
+        ctx.fillStyle = rgba(look.palette[a.c], look.fill * a.show); ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, 7); ctx.fill();
+      }
+      ctx.strokeStyle = a.c >= 0 ? rgba(look.palette[a.c], Math.max(look.ring, a.show)) : rgba(look.line, look.ring);
+      ctx.beginPath(); ctx.arc(a.x, a.y, r, 0, 7); ctx.stroke();
+    }
+  }
+  function frame(now) {
+    var dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
+    step(dt); link();
+    if (now > nextReset) { for (var i = 0; i < nodes.length; i++) nodes[i].c = -1; nextReset = now + 32000; nextSolve = now + 700; }   /* a fresh problem every half minute */
+    if (now > nextSolve) { solveStep(); nextSolve = now + 85; }
+    if (now > nextRepair) { repairStep(); nextRepair = now + 140; }
+    draw();
+    requestAnimationFrame(frame);
+  }
+  readLook(); resize(); link();
+  window.addEventListener('resize', function () { resize(); link(); if (still) draw(); });
+  window.addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', function () { pointer.x = pointer.y = -9999; });
+  var retheme = function () { readLook(); if (still) draw(); };
+  new MutationObserver(retheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); if (mq.addEventListener) mq.addEventListener('change', retheme); }
+  if (still) { while (solveStep()) {} for (var i = 0; i < nodes.length; i++) nodes[i].show = 1; draw(); }   /* no motion: a finished colouring, standing still */
+  else requestAnimationFrame(frame);
 })();
 
 /* Page openers: a short animation the first time each page is opened during a visit.
